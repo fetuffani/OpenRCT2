@@ -308,7 +308,7 @@ namespace OpenRCT2::TrackMetadata
                         TrackRoll::right, 0 },
         .verticalFactor = EvaluatorConst<250>,
         .lateralFactor = EvaluatorZeroGRollUpRight,
-        .sequenceData = { 3, { kRightZeroGRollUpSeq0, kRightZeroGRollUpSeq1, kRightZeroGRollUpSeq2 } },
+        .sequenceData = kTEDRightZeroGRollUp.sequenceData,
     };
 
     constexpr auto kTEDLeftZeroGRollDownBanked = TrackElementDescriptor{
@@ -323,7 +323,7 @@ namespace OpenRCT2::TrackMetadata
                         TrackRoll::upsideDown, 0 },
         .verticalFactor = EvaluatorConst<250>,
         .lateralFactor = EvaluatorZeroGRollDownLeft,
-        .sequenceData = { 3, { kLeftZeroGRollDownSeq0, kLeftZeroGRollDownSeq1, kLeftZeroGRollDownSeq2 } },
+        .sequenceData = kTEDLeftZeroGRollDown.sequenceData,
     };
 
     constexpr auto kTEDRightZeroGRollDownBanked = TrackElementDescriptor{
@@ -338,7 +338,7 @@ namespace OpenRCT2::TrackMetadata
                         TrackRoll::upsideDown, 0 },
         .verticalFactor = EvaluatorConst<250>,
         .lateralFactor = EvaluatorZeroGRollDownRight,
-        .sequenceData = { 3, { kRightZeroGRollDownSeq0, kRightZeroGRollDownSeq1, kRightZeroGRollDownSeq2 } },
+        .sequenceData = kTEDRightZeroGRollDown.sequenceData,
     };
 
 } // namespace OpenRCT2::TrackMetadata

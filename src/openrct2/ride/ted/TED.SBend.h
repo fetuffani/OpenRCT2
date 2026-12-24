@@ -199,7 +199,7 @@ namespace OpenRCT2::TrackMetadata
         .spinFunction = SpinFunction::rl,
         .verticalFactor = EvaluatorBankedSBendRightVertical,
         .lateralFactor = EvaluatorBankedSBendRightLateral,
-        .sequenceData = { 4, { kSBendRightSeq0, kSBendRightSeq1, kSBendRightSeq2, kSBendRightSeq3 } },
+        .sequenceData = kTEDSBendRight.sequenceData,
     };
 
 } // namespace OpenRCT2::TrackMetadata

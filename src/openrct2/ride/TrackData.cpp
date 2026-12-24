@@ -7222,7 +7222,7 @@ namespace OpenRCT2::TrackMetadata
         .flags = { TrackElementFlag::down, TrackElementFlag::startsAtHalfHeight },
         .definition = { TrackGroup::steepToBank, TrackPitch::down60, TrackPitch::down25, TrackRoll::none, TrackRoll::left, 0 },
         .verticalFactor = EvaluatorConst<-82>,
-        .sequenceData = { 1, { kDown25ToDown60Seq0 } },
+        .sequenceData = kTEDDown25ToDown60.sequenceData,
     };
 
     constexpr auto kTEDRightBankedDown25ToDown60 = TrackElementDescriptor{
@@ -7234,7 +7234,7 @@ namespace OpenRCT2::TrackMetadata
         .flags = { TrackElementFlag::down, TrackElementFlag::startsAtHalfHeight },
         .definition = { TrackGroup::steepToBank, TrackPitch::down60, TrackPitch::down25, TrackRoll::none, TrackRoll::right, 0 },
         .verticalFactor = EvaluatorConst<-82>,
-        .sequenceData = { 1, { kDown25ToDown60Seq0 } },
+        .sequenceData = kTEDDown25ToDown60.sequenceData,
     };
 
     constexpr auto kTEDDown60ToLeftBankedDown25 = TrackElementDescriptor{
@@ -7246,7 +7246,7 @@ namespace OpenRCT2::TrackMetadata
         .flags = { TrackElementFlag::down, TrackElementFlag::startsAtHalfHeight },
         .definition = { TrackGroup::steepToBank, TrackPitch::down25, TrackPitch::down60, TrackRoll::left, TrackRoll::none, 0 },
         .verticalFactor = EvaluatorConst<82>,
-        .sequenceData = { 1, { kDown60ToDown25Seq0 } },
+        .sequenceData = kTEDDown60ToDown25.sequenceData,
     };
 
     constexpr auto kTEDDown60ToRightBankedDown25 = TrackElementDescriptor{
@@ -7258,7 +7258,7 @@ namespace OpenRCT2::TrackMetadata
         .flags = { TrackElementFlag::down, TrackElementFlag::startsAtHalfHeight },
         .definition = { TrackGroup::steepToBank, TrackPitch::down25, TrackPitch::down60, TrackRoll::right, TrackRoll::none, 0 },
         .verticalFactor = EvaluatorConst<82>,
-        .sequenceData = { 1, { kDown60ToDown25Seq0 } },
+        .sequenceData = kTEDDown60ToDown25.sequenceData,
     };
 
     constexpr auto kTEDDiagLeftBankedUp25ToUp60 = TrackElementDescriptor{
@@ -7589,7 +7589,7 @@ namespace OpenRCT2::TrackMetadata
         .definition = { TrackGroup::twistBanked, TrackPitch::none, TrackPitch::none, TrackRoll::upsideDown, TrackRoll::right,
                         0 },
         .lateralFactor = EvaluatorConst<-98>,
-        .sequenceData = { 3, { kRightTwistDownToUpSeq0, kRightTwistDownToUpSeq1, kRightTwistDownToUpSeq2 } },
+        .sequenceData = kTEDRightTwistDownToUp.sequenceData,
     };
 
     constexpr auto kTEDLeftTwistUpToDownBanked = TrackElementDescriptor{
@@ -7603,7 +7603,7 @@ namespace OpenRCT2::TrackMetadata
         .definition = { TrackGroup::twistBanked, TrackPitch::none, TrackPitch::none, TrackRoll::right, TrackRoll::upsideDown,
                         0 },
         .lateralFactor = EvaluatorConst<98>,
-        .sequenceData = { 3, { kLeftTwistUpToDownSeq0, kLeftTwistUpToDownSeq1, kLeftTwistUpToDownSeq2 } },
+        .sequenceData = kTEDLeftTwistUpToDown.sequenceData,
     };
 
     constexpr auto kTEDRightTwistUpToDownBanked = TrackElementDescriptor{
@@ -7617,7 +7617,7 @@ namespace OpenRCT2::TrackMetadata
         .definition = { TrackGroup::twistBanked, TrackPitch::none, TrackPitch::none, TrackRoll::left, TrackRoll::upsideDown,
                         0 },
         .lateralFactor = EvaluatorConst<-98>,
-        .sequenceData = { 3, { kRightTwistUpToDownSeq0, kRightTwistUpToDownSeq1, kRightTwistUpToDownSeq2 } },
+        .sequenceData = kTEDRightTwistUpToDown.sequenceData,
     };
 
     constexpr auto kTEDLeftBarrelRollUpToDownBanked = TrackElementDescriptor{
@@ -7647,7 +7647,7 @@ namespace OpenRCT2::TrackMetadata
                         TrackRoll::right, 0 },
         .verticalFactor = EvaluatorConst<170>,
         .lateralFactor = EvaluatorConst<-115>,
-        .sequenceData = { 3, { kRightBarrelRollUpToDownSeq0, kRightBarrelRollUpToDownSeq1, kRightBarrelRollUpToDownSeq2 } },
+        .sequenceData = kTEDRightBarrelRollUpToDown.sequenceData,
     };
 
     constexpr auto kTEDLeftBarrelRollDownToUpBanked = TrackElementDescriptor{
@@ -7662,7 +7662,7 @@ namespace OpenRCT2::TrackMetadata
                         TrackRoll::upsideDown, 0 },
         .verticalFactor = EvaluatorConst<170>,
         .lateralFactor = EvaluatorConst<115>,
-        .sequenceData = { 3, { kLeftBarrelRollDownToUpSeq0, kLeftBarrelRollDownToUpSeq1, kLeftBarrelRollDownToUpSeq2 } },
+        .sequenceData = kTEDLeftBarrelRollDownToUp.sequenceData,
     };
 
     constexpr auto kTEDRightBarrelRollDownToUpBanked = TrackElementDescriptor{
@@ -7677,7 +7677,7 @@ namespace OpenRCT2::TrackMetadata
                         TrackRoll::upsideDown, 0 },
         .verticalFactor = EvaluatorConst<170>,
         .lateralFactor = EvaluatorConst<-115>,
-        .sequenceData = { 3, { kRightBarrelRollDownToUpSeq0, kRightBarrelRollDownToUpSeq1, kRightBarrelRollDownToUpSeq2 } },
+        .sequenceData = kTEDRightBarrelRollDownToUp.sequenceData,
     };
 
     constexpr auto kTEDDown25BlockBrakes = TrackElementDescriptor{
@@ -7690,7 +7690,7 @@ namespace OpenRCT2::TrackMetadata
         .flags = { TrackElementFlag::down, TrackElementFlag::startsAtHalfHeight },
         .definition = { TrackGroup::inclinedBlockBrakes, TrackPitch::down25, TrackPitch::down25, TrackRoll::none,
                         TrackRoll::none, 0 },
-        .sequenceData = { 1, { kDown25Seq0 } },
+        .sequenceData = kTEDDown25.sequenceData,
     };
 
     constexpr auto kTEDDiagDown25BlockBrakes = TrackElementDescriptor{
