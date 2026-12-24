@@ -64,15 +64,16 @@ namespace OpenRCT2::Ui::Windows
 
     void WindowStartTextbox(const WindowBase& callW, WidgetIndex callWidget, u8string existingText, int32_t maxLength);
     void WindowCancelTextbox();
+    void WindowTryCancelTextbox(const WindowBase& w);
     void WindowUpdateTextboxCaret();
     void WindowUpdateTextbox();
 
     const TextInputSession* GetTextboxSession();
-    void SetTexboxSession(TextInputSession* session);
+    void setTextboxSession(TextInputSession* session);
     void SetTextboxCaret(size_t position);
     bool IsUsingWidgetTextBox();
     bool TextBoxCaretIsFlashed();
-    const WidgetIdentifier& GetCurrentTextBox();
+    const WidgetIdentifier* GetCurrentTextBox();
 
     void WindowResizeByDelta(WindowBase& w, int16_t dw, int16_t dh);
     void WindowInitScrollWidgets(WindowBase& w);

@@ -31,7 +31,6 @@ namespace OpenRCT2
         parkRating,
         parkObjective,
         parkGuests,
-        financesResearch,
         rideResearch,
         mazeConstruction,
         networkPassword,
@@ -69,6 +68,8 @@ namespace OpenRCT2
     {
         WindowClass classification;
         WindowNumber number;
+
+        bool identifies(const WindowBase& window) const;
     };
 
     struct WidgetIdentifier

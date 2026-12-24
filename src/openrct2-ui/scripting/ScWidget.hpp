@@ -779,8 +779,7 @@ namespace OpenRCT2::Scripting
         {
             if (!JS_IsArray(value))
             {
-                JS_ThrowTypeError(ctx, "Expected array");
-                return JS_EXCEPTION;
+                return JS_ThrowTypeError(ctx, "Expected array");
             }
 
             WidgetData data = GetWidgetData(thisVal);
@@ -1095,7 +1094,9 @@ namespace OpenRCT2::Scripting
             static constexpr JSCFunctionListEntry kFuncs[] = {
                 JS_CGETSET_DEF("maxLength", ScTextBoxWidget::maxLength_get, ScTextBoxWidget::maxLength_set),
                 JS_CGETSET_DEF("caret", ScTextBoxWidget::caret_get, ScTextBoxWidget::caret_set),
-                JS_CGETSET_DEF("text", ScWidget::text_get, ScWidget::text_set), JS_CFUNC_DEF("focus", 0, ScTextBoxWidget::focus)
+                JS_CGETSET_DEF("text", ScWidget::text_get, ScWidget::text_set),
+                JS_CGETSET_DEF("isFocused", ScTextBoxWidget::isFocused_get, nullptr),
+                JS_CFUNC_DEF("focus", 0, ScTextBoxWidget::focus),
             };
             RegisterDerived(ctx, gScWidget, kFuncs);
         }
@@ -1151,6 +1152,17 @@ namespace OpenRCT2::Scripting
             return JS_UNDEFINED;
         }
 
+        static JSValue isFocused_get(JSContext* ctx, JSValue thisVal)
+        {
+            WidgetData data = GetWidgetData(thisVal);
+            auto w = GetWindow(data._class, data._number);
+            if (IsCustomWindow(w))
+            {
+                return JS_NewBool(ctx, IsActive(w, data._widgetIndex));
+            }
+            return JS_NewBool(ctx, false);
+        }
+
         static JSValue focus(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
         {
             WidgetData data = GetWidgetData(thisVal);
@@ -1166,10 +1178,9 @@ namespace OpenRCT2::Scripting
 
         static bool IsActive(WindowBase* window, WidgetIndex widgetIndex)
         {
-            auto currentTextBox = GetCurrentTextBox();
-            return (
-                currentTextBox.window.classification == window->classification && currentTextBox.window.number == window->number
-                && currentTextBox.widgetIndex == widgetIndex);
+            const auto* currentTextBox = GetCurrentTextBox();
+            return currentTextBox != nullptr
+                && (currentTextBox->window.identifies(*window) && currentTextBox->widgetIndex == widgetIndex);
         }
     };
 

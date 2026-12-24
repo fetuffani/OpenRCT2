@@ -43,7 +43,7 @@ namespace OpenRCT2
 namespace OpenRCT2::Scripting
 {
     // Grepped from CI (.github/workflows/publish-plugin-types.yml); keep the format `kPluginApiVersion = N`.
-    static constexpr int32_t kPluginApiVersion = 124;
+    static constexpr int32_t kPluginApiVersion = 132;
 
     // Versions marking breaking changes.
     static constexpr int32_t kApiVersionPeepDeprecation = 33;
@@ -257,10 +257,10 @@ namespace OpenRCT2::Scripting
         [[nodiscard]] GameActions::Result QueryOrExecuteCustomGameAction(
             const GameActions::CustomAction& action, bool isExecute);
         bool RegisterCustomAction(
-            const std::shared_ptr<Plugin>& plugin, std::string_view action, const JSCallback& query, const JSCallback& execute);
+            std::shared_ptr<Plugin> plugin, std::string action, const JSCallback& query, const JSCallback& execute);
         void RunGameActionHooks(const GameActions::GameAction& action, GameActions::Result& result, bool isExecute);
         [[nodiscard]] std::pair<std::unique_ptr<GameActions::GameAction>, bool> CreateGameAction(
-            JSContext* ctx, const std::string& actionid, JSValue args, const std::string& pluginName);
+            JSContext* ctx, std::string actionid, JSValue args, std::string sourceName);
         [[nodiscard]] JSValue GameActionResultToJS(
             JSContext* ctx, const GameActions::GameAction& action, const GameActions::Result& result);
 
@@ -318,6 +318,9 @@ namespace OpenRCT2::Scripting
     int32_t GetTargetAPIVersion();
 
     std::string Stringify(JSContext* context, JSValue value);
+
+    // Returns the plugin API name for a game action, or an empty string if it is not exposed to scripts.
+    std::string getActionName(GameCommand commandId);
 
     class ScBase
     {

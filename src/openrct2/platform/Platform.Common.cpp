@@ -63,7 +63,7 @@ namespace OpenRCT2::Platform
 
         for (int32_t currency = 0; currency < EnumValue(CurrencyType::count); ++currency)
         {
-            if (strncmp(currCode, CurrencyDescriptors[currency].isoCode, 3) == 0)
+            if (strncmp(currCode, gCurrencyDescriptors[currency].isoCode, 3) == 0)
             {
                 return static_cast<CurrencyType>(currency);
             }
@@ -125,7 +125,7 @@ namespace OpenRCT2::Platform
         return 0;
     }
 
-    void SeekAsset([[maybe_unused]] void* handle, [[maybe_unused]] int64_t offset, [[maybe_unused]] int32_t origin)
+    void SeekAsset([[maybe_unused]] void* handle, [[maybe_unused]] int64_t offset, [[maybe_unused]] StreamSeekOrigin origin)
     {
     }
 

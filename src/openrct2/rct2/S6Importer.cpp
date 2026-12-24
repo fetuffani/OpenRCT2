@@ -177,7 +177,7 @@ namespace OpenRCT2::RCT2
                 {
                     // When scanning, skip past packed object data to keep the stream
                     // position correct without importing objects into the repository.
-                    stream->Seek(sizeof(RCTObjectEntry), STREAM_SEEK_CURRENT);
+                    stream->Seek(sizeof(RCTObjectEntry), StreamSeekOrigin::current);
                     SawyerChunkReader(stream).SkipChunk();
                 }
                 else
@@ -222,14 +222,14 @@ namespace OpenRCT2::RCT2
 
         void ReadChunk6(SawyerChunkReader& chunkReader, uint32_t sizeWithoutEntities)
         {
-            uint32_t entitiesSize = GetMaxEntities() * sizeof(Entity);
+            size_t entitiesSize = GetMaxEntities() * sizeof(Entity);
             size_t bufferSize = sizeWithoutEntities + entitiesSize;
-            std::vector<uint8_t> buffer(bufferSize);
-            chunkReader.ReadChunk(buffer.data(), buffer.size());
-            auto stream = MemoryStream(buffer.data(), buffer.size());
+            auto buffer = std::make_unique_for_overwrite<uint8_t[]>(bufferSize);
+            chunkReader.ReadChunk(buffer.get(), bufferSize);
+            auto stream = MemoryStream(buffer.get(), bufferSize);
 
-            uint32_t preEntitiesSize = sizeof(_s6.NextFreeTileElementPointerIndex);
-            uint32_t postEntitiesSize = sizeWithoutEntities - preEntitiesSize;
+            size_t preEntitiesSize = sizeof(_s6.NextFreeTileElementPointerIndex);
+            size_t postEntitiesSize = sizeWithoutEntities - preEntitiesSize;
 
             stream.Read(&_s6.NextFreeTileElementPointerIndex, preEntitiesSize);
             stream.Read(&_s6.Entities, entitiesSize);
@@ -435,7 +435,7 @@ namespace OpenRCT2::RCT2
                 }
             }
 
-            gameState.researchPriorities = _s6.ActiveResearchTypes;
+            gameState.researchPriorities = ResearchPriorities(_s6.ActiveResearchTypes);
             gameState.researchProgressStage = _s6.ResearchProgressStage;
             if (_s6.LastResearchedItemSubject != kRCT12ResearchedItemsSeparator)
                 gameState.researchLastItem = RCT12ResearchItem{ _s6.LastResearchedItemSubject,
@@ -1695,7 +1695,7 @@ namespace OpenRCT2::RCT2
                 dst->setName(GetUserString(src->NameStringIdx));
             }
             dst->nextLoc = { src->NextX, src->NextY, src->NextZ * kCoordsZStep };
-            dst->nextFlags = src->NextFlags;
+            dst->nextFlags.holder = src->NextFlags;
             dst->state = static_cast<PeepState>(src->State);
             dst->subState = src->SubState;
 
@@ -1712,7 +1712,7 @@ namespace OpenRCT2::RCT2
             dst->energy = src->Energy;
             dst->energyTarget = src->EnergyTarget;
             dst->mass = src->Mass;
-            dst->windowInvalidateFlags = src->WindowInvalidateFlags;
+            dst->windowInvalidateFlags.holder = src->WindowInvalidateFlags;
             dst->currentRide = RCT12RideIdToOpenRCT2RideId(src->CurrentRide);
             dst->currentRideStation = StationIndex::FromUnderlying(src->CurrentRideStation);
             dst->currentTrain = src->CurrentTrain;
@@ -2319,7 +2319,7 @@ namespace OpenRCT2::RCT2
         dst->frame = src->Frame;
         dst->targetX = src->TargetX;
         dst->targetY = src->TargetY;
-        dst->state = static_cast<::Duck::DuckState>(src->State);
+        dst->setState(static_cast<::Duck::DuckState>(src->State));
     }
 
     template<>

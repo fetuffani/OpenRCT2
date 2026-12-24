@@ -127,8 +127,7 @@ namespace OpenRCT2::Scripting
                 auto zoom = JSToOptionalInt(ctx, options, "zoom");
                 if (!rotation.has_value() || !zoom.has_value())
                 {
-                    JS_ThrowPlainError(ctx, "Invalid options.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Invalid options.");
                 }
 
                 CaptureOptions captureOptions;
@@ -148,8 +147,7 @@ namespace OpenRCT2::Scripting
                     if (!width.has_value() || !height.has_value() || !x.has_value() || !y.has_value())
                     {
                         JS_FreeValue(ctx, jsPosition);
-                        JS_ThrowPlainError(ctx, "Invalid options.");
-                        return JS_EXCEPTION;
+                        return JS_ThrowPlainError(ctx, "Invalid options.");
                     }
 
                     CaptureView view;
@@ -165,8 +163,7 @@ namespace OpenRCT2::Scripting
             }
             catch (const std::exception& ex)
             {
-                JS_ThrowPlainError(ctx, "%s", ex.what());
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "%s", ex.what());
             }
 
             return JS_UNDEFINED;
@@ -245,8 +242,7 @@ namespace OpenRCT2::Scripting
                         }
                         else
                         {
-                            JS_ThrowPlainError(ctx, "Invalid format argument.");
-                            return JS_EXCEPTION;
+                            return JS_ThrowPlainError(ctx, "Invalid format argument.");
                         }
                     }
 
@@ -255,12 +251,10 @@ namespace OpenRCT2::Scripting
                 }
                 else
                 {
-                    JS_ThrowPlainError(ctx, "Invalid format string.");
-                    return JS_EXCEPTION;
+                    return JS_ThrowPlainError(ctx, "Invalid format string.");
                 }
             }
-            JS_ThrowPlainError(ctx, "Invalid format string.");
-            return JS_EXCEPTION;
+            return JS_ThrowPlainError(ctx, "Invalid format string.");
         }
 
         static JSValue subscribe(JSContext* ctx, JSValue thisVal, int argc, JSValue* argv)
@@ -273,22 +267,19 @@ namespace OpenRCT2::Scripting
             auto hookType = GetHookType(hook);
             if (hookType == HookType::notDefined)
             {
-                JS_ThrowPlainError(ctx, "Unknown hook type");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Unknown hook type");
             }
 
             auto owner = scriptEngine.GetExecInfo().GetCurrentPlugin();
             if (owner == nullptr)
             {
-                JS_ThrowPlainError(ctx, "Not in a plugin context");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Not in a plugin context");
             }
 
             auto& hookEngine = scriptEngine.GetHookEngine();
             if (!hookEngine.IsValidHookForPlugin(hookType, *owner))
             {
-                JS_ThrowPlainError(ctx, "Hook type not available for this plugin type.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "Hook type not available for this plugin type.");
             }
 
             auto cookie = hookEngine.Subscribe(hookType, owner, callback);
@@ -311,16 +302,36 @@ namespace OpenRCT2::Scripting
             return QueryOrExecuteAction(ctx, action, args, JSCallback(ctx, argv[2]), true);
         }
 
+        static std::string GetCurrentScriptName(JSContext* ctx)
+        {
+            std::string result;
+
+            // Like in js_worker_ctor
+            JSAtom atom = JS_GetScriptOrModuleName(ctx, 1);
+            if (atom != JS_ATOM_NULL)
+            {
+                size_t len = 0;
+                const char* name = JS_AtomToCStringLen(ctx, &len, atom);
+                if (name != nullptr)
+                {
+                    result.assign(name, len);
+                    JS_FreeCString(ctx, name);
+                }
+                JS_FreeAtom(ctx, atom);
+            }
+            return result;
+        }
+
         static JSValue QueryOrExecuteAction(
             JSContext* ctx, const std::string& actionid, JSValue args, const JSCallback& callback, bool isExecute)
         {
             auto& scriptEngine = GetContext()->GetScriptEngine();
+
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
-            auto pair = scriptEngine.CreateGameAction(ctx, actionid, args, plugin->GetMetadata().Name);
+            std::string sourceName = plugin ? plugin->GetMetadata().Name : GetCurrentScriptName(ctx);
+            const auto [action, error] = scriptEngine.CreateGameAction(ctx, actionid, args, std::move(sourceName));
 
-            std::unique_ptr<GameActions::GameAction> action = std::move(pair.first);
-
-            if (pair.second)
+            if (error)
                 return JS_ThrowPlainError(ctx, "Invalid action parameters.");
 
             if (action != nullptr)
@@ -328,7 +339,8 @@ namespace OpenRCT2::Scripting
                 if (isExecute)
                 {
                     action->SetCallback(
-                        [plugin, callback](const GameActions::GameAction* act, const GameActions::Result* res) -> void {
+                        [plugin = std::move(plugin),
+                         callback](const GameActions::GameAction* act, const GameActions::Result* res) -> void {
                             HandleGameActionResult(plugin, *act, *res, callback);
                         });
                     GameActions::Execute(action.get(), getGameState());
@@ -367,8 +379,7 @@ namespace OpenRCT2::Scripting
             auto plugin = scriptEngine.GetExecInfo().GetCurrentPlugin();
             if (!scriptEngine.RegisterCustomAction(plugin, action, query, execute))
             {
-                JS_ThrowPlainError(ctx, "action has already been registered.");
-                return JS_EXCEPTION;
+                return JS_ThrowPlainError(ctx, "action has already been registered.");
             }
 
             return JS_UNDEFINED;
