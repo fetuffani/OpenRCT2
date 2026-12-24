@@ -30,6 +30,7 @@
     #include "../platform/Platform.h"
     #include "../ride/ted/PitchAndRoll.h"
     #include "bindings/entity/ScBalloon.hpp"
+    #include "bindings/entity/ScDuck.hpp"
     #include "bindings/entity/ScEntity.hpp"
     #include "bindings/entity/ScGuest.hpp"
     #include "bindings/entity/ScLitter.hpp"
@@ -595,6 +596,7 @@ void ScriptEngine::RegisterClasses(JSContext* ctx)
     gScEntity.Register(ctx);
     gScPeep.Register(ctx);
     gScGuest.Register(ctx);
+    gScDuck.Register(ctx);
     gScStaff.Register(ctx);
     gScHandyman.Register(ctx);
     gScMechanic.Register(ctx);
@@ -657,6 +659,7 @@ void ScriptEngine::UnregisterClasses()
     gScEntity.Unregister();
     gScPeep.Unregister();
     gScGuest.Unregister();
+    gScDuck.Unregister();
     gScStaff.Unregister();
     gScHandyman.Unregister();
     gScMechanic.Unregister();
@@ -1321,7 +1324,7 @@ void ScriptEngine::LogPluginInfo(const std::shared_ptr<Plugin>& plugin, std::str
 {
     if (plugin == nullptr)
     {
-        _console.WriteLine(std::string(message));
+        _console.WriteLine(message);
     }
     else
     {
@@ -1373,9 +1376,14 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
         auto jsArgs = JS_ParseJSON(ctx, argsz.c_str(), argsz.size(), customActionInfo.Name.c_str());
         if (JS_IsException(jsArgs))
         {
+            JSValue exceptionVal = JS_GetException(ctx);
+
             auto res = GameActions::Result();
             res.error = GameActions::Status::invalidParameters;
             res.errorTitle = "Invalid JSON";
+            res.errorMessage = Stringify(ctx, exceptionVal);
+
+            JS_FreeValue(ctx, exceptionVal);
             return res;
         }
 
@@ -1418,7 +1426,7 @@ GameActions::Result ScriptEngine::QueryOrExecuteCustomGameAction(const GameActio
     auto res = GameActions::Result();
     res.error = GameActions::Status::unknown;
     res.errorTitle = "Unknown custom action";
-    res.errorMessage = customAction.GetPluginName() + ": " + actionz;
+    res.errorMessage = customAction.GetSourceName() + ": " + actionz;
     return res;
 }
 
@@ -1556,17 +1564,16 @@ JSValue ScriptEngine::GameActionResultToJS(
 }
 
 bool ScriptEngine::RegisterCustomAction(
-    const std::shared_ptr<Plugin>& plugin, std::string_view action, const JSCallback& query, const JSCallback& execute)
+    std::shared_ptr<Plugin> plugin, std::string action, const JSCallback& query, const JSCallback& execute)
 {
-    std::string actionz = std::string(action);
-    if (_customActions.find(actionz) != _customActions.end())
+    if (_customActions.find(action) != _customActions.end())
     {
         return false;
     }
 
     CustomActionInfo customAction;
-    customAction.Owner = plugin;
-    customAction.Name = std::move(actionz);
+    customAction.Owner = std::move(plugin);
+    customAction.Name = std::move(action);
     customAction.Query = query;
     customAction.Execute = execute;
     _customActions[customAction.Name] = std::move(customAction);
@@ -1724,8 +1731,10 @@ const static EnumMap<GameCommand> ActionNameToType = {
     { "ridesetsetting", GameCommand::setRideSetting },
     { "ridesetstatus", GameCommand::setRideStatus },
     { "ridesetvehicle", GameCommand::setRideVehicles },
+    { "ridesetvisibility", GameCommand::setRideVisibility },
     { "scenariosetsetting", GameCommand::editScenarioOptions },
     { "cheatset", GameCommand::cheat },
+    { "scenerysetrestricted", GameCommand::setRestrictedScenery },
     { "signsetname", GameCommand::setSignName },
     { "signsetstyle", GameCommand::setSignStyle },
     { "smallsceneryplace", GameCommand::placeScenery },
@@ -1753,7 +1762,7 @@ const static EnumMap<GameCommand> ActionNameToType = {
 };
 // clang-format on
 
-static std::string GetActionName(GameCommand commandId)
+std::string Scripting::getActionName(GameCommand commandId)
 {
     auto it = ActionNameToType.find(commandId);
     if (it != ActionNameToType.end())
@@ -1800,7 +1809,7 @@ void ScriptEngine::RunGameActionHooks(const GameActions::GameAction& action, Gam
         }
         else
         {
-            auto actionName = GetActionName(actionId);
+            auto actionName = getActionName(actionId);
             if (!actionName.empty())
             {
                 JS_SetPropertyStr(ctx, obj, "action", JSFromStdString(ctx, actionName));
@@ -1843,7 +1852,7 @@ void ScriptEngine::RunGameActionHooks(const GameActions::GameAction& action, Gam
 }
 
 std::pair<std::unique_ptr<GameActions::GameAction>, bool> ScriptEngine::CreateGameAction(
-    JSContext* ctx, const std::string& actionid, JSValue args, const std::string& pluginName)
+    JSContext* ctx, std::string actionid, JSValue args, std::string sourceName)
 {
     auto action = CreateGameActionFromActionId(actionid);
     if (action != nullptr)
@@ -1861,7 +1870,7 @@ std::pair<std::unique_ptr<GameActions::GameAction>, bool> ScriptEngine::CreateGa
     }
 
     // Serialise args to json so that it can be sent
-    std::string json;
+    std::string json = "{}";
     if (JS_IsObject(args))
     {
         JSValue jsonVal = JS_JSONStringify(ctx, args, JS_UNDEFINED, JS_UNDEFINED);
@@ -1871,15 +1880,8 @@ std::pair<std::unique_ptr<GameActions::GameAction>, bool> ScriptEngine::CreateGa
         }
         JS_FreeValue(ctx, jsonVal);
     }
-    if (json.empty())
-    {
-        JSValue emptyObj = JS_NewObject(ctx);
-        JSValue jsonVal = JS_JSONStringify(ctx, emptyObj, JS_UNDEFINED, JS_UNDEFINED);
-        json = JSToStdString(ctx, jsonVal);
-        JS_FreeValue(ctx, emptyObj);
-        JS_FreeValue(ctx, jsonVal);
-    }
-    auto customAction = std::make_unique<GameActions::CustomAction>(actionid, json, pluginName);
+    auto customAction = std::make_unique<GameActions::CustomAction>(
+        std::move(actionid), std::move(json), std::move(sourceName));
 
     if (customAction->GetPlayer() == -1 && Network::GetMode() != Network::Mode::none)
     {

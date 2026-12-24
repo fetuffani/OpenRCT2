@@ -185,14 +185,8 @@ public:
                 return ParkObjectiveOpen();
             case WindowView::parkGuests:
                 return ParkGuestsOpen();
-            case WindowView::financesResearch:
-                return FinancesResearchOpen();
             case WindowView::rideResearch:
-                if (Config::Get().interface.toolbarShowResearch)
-                {
-                    return this->OpenWindow(WindowClass::research);
-                }
-                return NewRideOpenResearch();
+                return this->OpenWindow(WindowClass::research);
             case WindowView::mazeConstruction:
                 return MazeConstructionOpen();
             case WindowView::networkPassword:
@@ -957,6 +951,8 @@ public:
             // Something's preventing this window from closing -- bail out early
             return;
         }
+
+        Windows::WindowTryCancelTextbox(w);
 
         w.onClose();
 

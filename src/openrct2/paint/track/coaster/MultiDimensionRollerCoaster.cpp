@@ -24,15 +24,15 @@ using namespace OpenRCT2;
 
 static constexpr TunnelGroup kTunnelGroup = TunnelGroup::square;
 
-static constexpr uint32_t MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_OPEN = 15812;
-static constexpr uint32_t MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_OPEN = 15813;
-static constexpr uint32_t MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_CLOSED = 15814;
-static constexpr uint32_t MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_CLOSED = 15815;
+static constexpr uint32_t kMultiDimStationBlockBrakeSwNeOpen = 15812;
+static constexpr uint32_t kMultiDimStationBlockBrakeNwSeOpen = 15813;
+static constexpr uint32_t kMultiDimStationBlockBrakeSwNeClosed = 15814;
+static constexpr uint32_t kMultiDimStationBlockBrakeNwSeClosed = 15815;
 
-static constexpr uint32_t MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_OPEN = 16220;
-static constexpr uint32_t MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_OPEN = 16221;
-static constexpr uint32_t MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED = 16222;
-static constexpr uint32_t MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED = 16223;
+static constexpr uint32_t kMultiDimNonInvertedBlockBrakeSwNeOpen = 16220;
+static constexpr uint32_t kMultiDimNonInvertedBlockBrakeNwSeOpen = 16221;
+static constexpr uint32_t kMultiDimNonInvertedBlockBrakeSwNeClosed = 16222;
+static constexpr uint32_t kMultiDimNonInvertedBlockBrakeNwSeClosed = 16223;
 
 static constexpr const uint32_t MultidimDiagBrakeImages[kNumOrthogonalDirections] = {
     SPR_TRACKS_MULTIDIM_UPRIGHT_DIAG_BRAKES,
@@ -56,14 +56,41 @@ static constexpr const uint32_t MultidimDiagBlockBrakeImages[2][kNumOrthogonalDi
     },
 };
 
-static constexpr std::array<std::array<int8_t, kNumOrthogonalDirections>, kQuarterHelixSequenceCount>
-    kLeftQuarterHelixSupportHeights = { { { 1, 2, 0, 0 }, {}, {}, {}, {}, {}, { 2, 8, 8, 4 } } };
-static constexpr std::array<std::array<int8_t, kNumOrthogonalDirections>, kQuarterHelixSequenceCount>
-    kRightQuarterHelixSupportHeights = { { { 0, 0, 0, 2 }, {}, {}, {}, {}, {}, { 2, 8, 8, 2 } } };
-static constexpr std::array<std::array<int8_t, kNumOrthogonalDirections>, kQuarterHelixSequenceCount>
-    kLeftQuarterBankedHelixSupportHeights = { { { 0, 0, 5, 4 }, {}, {}, {}, {}, {}, { 10, 3, 2, 8 } } };
-static constexpr std::array<std::array<int8_t, kNumOrthogonalDirections>, kQuarterHelixSequenceCount>
-    kRightQuarterBankedHelixSupportHeights = { { { 4, 5, 0, 0 }, {}, {}, {}, {}, {}, { 8, 2, 2, 10 } } };
+constexpr auto kTrackPaintTrackArgs = TrackPaintTrackArgs{
+    .blockedSegmentsType = BlockedSegmentsType::wide,
+    .tunnelGroup = kTunnelGroup,
+    .tunnelType = TrackMetadata::SequenceTunnelType::upright,
+    .clearanceHeight = 24,
+};
+
+constexpr auto kLeftQuarterHelixArgs = TrackPaintElementArgs{
+    .spriteMap = kLeftQuarterHelixLargeUpSpriteMap,
+    .boundingBoxes = &kLeftQuarterHelixLargeUpBoundingBoxes[0][0][0],
+    .imageIndex = SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_LEFT,
+    .mapSpriteCount = 2,
+    .supportHeights = { { { 1, 2, 0, 0 }, {}, {}, {}, {}, {}, { 2, 8, 8, 4 } } },
+};
+constexpr auto kRightQuarterHelixArgs = TrackPaintElementArgs{
+    .spriteMap = kRightQuarterHelixLargeUpSpriteMap,
+    .boundingBoxes = &kRightQuarterHelixLargeUpBoundingBoxes[0][0][0],
+    .imageIndex = SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_RIGHT,
+    .mapSpriteCount = 2,
+    .supportHeights = { { { 0, 0, 0, 2 }, {}, {}, {}, {}, {}, { 2, 8, 8, 2 } } },
+};
+constexpr auto kLeftQuarterBankedHelixArgs = TrackPaintElementArgs{
+    .spriteMap = kLeftQuarterBankedHelixLargeUpSpriteMap,
+    .boundingBoxes = &kLeftQuarterHelixLargeUpBoundingBoxes[0][0][0],
+    .imageIndex = SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_LEFT_BANKED,
+    .mapSpriteCount = 2,
+    .supportHeights = { { { 0, 0, 5, 4 }, {}, {}, {}, {}, {}, { 10, 3, 2, 8 } } },
+};
+constexpr auto kRightQuarterBankedHelixArgs = TrackPaintElementArgs{
+    .spriteMap = kRightQuarterBankedHelixLargeUpSpriteMap,
+    .boundingBoxes = &kRightQuarterHelixLargeUpBoundingBoxes[0][0][0],
+    .imageIndex = SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_RIGHT_BANKED,
+    .mapSpriteCount = 2,
+    .supportHeights = { { { 4, 5, 0, 0 }, {}, {}, {}, {}, {}, { 8, 2, 2, 10 } } },
+};
 
 /** rct2: 0x00792D88 */
 static void MultiDimensionRCTrackFlat(
@@ -129,16 +156,16 @@ static void MultiDimensionRCTrackStation(
 
     static constexpr uint32_t imageIds[2][kNumOrthogonalDirections][3] = {
         {
-            { 15810, MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_CLOSED },
-            { 15811, MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_CLOSED },
-            { 15810, MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_STATION_BLOCK_BRAKE_SW_NE_CLOSED },
-            { 15811, MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_STATION_BLOCK_BRAKE_NW_SE_CLOSED },
+            { 15810, kMultiDimStationBlockBrakeSwNeOpen, kMultiDimStationBlockBrakeSwNeClosed },
+            { 15811, kMultiDimStationBlockBrakeNwSeOpen, kMultiDimStationBlockBrakeNwSeClosed },
+            { 15810, kMultiDimStationBlockBrakeSwNeOpen, kMultiDimStationBlockBrakeSwNeClosed },
+            { 15811, kMultiDimStationBlockBrakeNwSeOpen, kMultiDimStationBlockBrakeNwSeClosed },
         },
         {
-            { 16218, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED },
-            { 16219, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED },
-            { 16218, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED },
-            { 16219, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED },
+            { 16218, kMultiDimNonInvertedBlockBrakeSwNeOpen, kMultiDimNonInvertedBlockBrakeSwNeClosed },
+            { 16219, kMultiDimNonInvertedBlockBrakeNwSeOpen, kMultiDimNonInvertedBlockBrakeNwSeClosed },
+            { 16218, kMultiDimNonInvertedBlockBrakeSwNeOpen, kMultiDimNonInvertedBlockBrakeSwNeClosed },
+            { 16219, kMultiDimNonInvertedBlockBrakeNwSeOpen, kMultiDimNonInvertedBlockBrakeNwSeClosed },
         }
     };
 
@@ -7369,10 +7396,10 @@ static void MultiDimensionRCTrackBlockBrakes(
     bool isClosed = trackElement.isBrakeClosed();
 
     static constexpr uint32_t imageIds[kNumOrthogonalDirections][2] = {
-        { MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED },
-        { MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED },
-        { MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_SW_NE_CLOSED },
-        { MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_OPEN, MULTI_DIM_NON_INVERTED_BLOCK_BRAKE_NW_SE_CLOSED },
+        { kMultiDimNonInvertedBlockBrakeSwNeOpen, kMultiDimNonInvertedBlockBrakeSwNeClosed },
+        { kMultiDimNonInvertedBlockBrakeNwSeOpen, kMultiDimNonInvertedBlockBrakeNwSeClosed },
+        { kMultiDimNonInvertedBlockBrakeSwNeOpen, kMultiDimNonInvertedBlockBrakeSwNeClosed },
+        { kMultiDimNonInvertedBlockBrakeNwSeOpen, kMultiDimNonInvertedBlockBrakeNwSeClosed },
     };
 
     PaintAddImageAsParentRotated(
@@ -7786,37 +7813,23 @@ TrackPaintFunction GetTrackPaintFunctionMultiDimensionRC(TrackElemType trackType
         case TrackElemType::diagBlockBrakes:
             return MultiDimensionRCTrackDiagBlockBrakes;
         case TrackElemType::leftQuarterHelixLargeUp:
-            return OpenRCT2::trackPaintLeftQuarterHelixLargeUp<
-                SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_LEFT, OpenRCT2::kLeftQuarterHelixLargeUpSpriteMap, false,
-                kLeftQuarterHelixSupportHeights, OpenRCT2::BlockedSegmentsType::wide, kTunnelGroup, false>;
+            return trackPaintGeneric<kTPFC1Sprite1TunnelMetalSupportsA, kTrackPaintTrackArgs, kLeftQuarterHelixArgs>;
         case TrackElemType::rightQuarterHelixLargeUp:
-            return OpenRCT2::trackPaintRightQuarterHelixLargeUp<
-                SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_RIGHT, OpenRCT2::kRightQuarterHelixLargeUpSpriteMap, false,
-                kRightQuarterHelixSupportHeights, OpenRCT2::BlockedSegmentsType::wide, kTunnelGroup, false>;
+            return trackPaintGeneric<kTPFC1Sprite1TunnelMetalSupportsA, kTrackPaintTrackArgs, kRightQuarterHelixArgs>;
         case TrackElemType::leftQuarterHelixLargeDown:
-            return OpenRCT2::trackPaintLeftQuarterHelixLargeDown<
-                SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_RIGHT, OpenRCT2::kRightQuarterHelixLargeUpSpriteMap, false,
-                kRightQuarterHelixSupportHeights, OpenRCT2::BlockedSegmentsType::wide, kTunnelGroup, false>;
+            return trackPaintGeneric<kTPFC1Sprite1TunnelMetalSupportsAReversed, kTrackPaintTrackArgs, kRightQuarterHelixArgs>;
         case TrackElemType::rightQuarterHelixLargeDown:
-            return OpenRCT2::trackPaintRightQuarterHelixLargeDown<
-                SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_LEFT, OpenRCT2::kLeftQuarterHelixLargeUpSpriteMap, false,
-                kLeftQuarterHelixSupportHeights, OpenRCT2::BlockedSegmentsType::wide, kTunnelGroup, false>;
+            return trackPaintGeneric<kTPFC1Sprite1TunnelMetalSupportsAReversed, kTrackPaintTrackArgs, kLeftQuarterHelixArgs>;
         case TrackElemType::leftQuarterBankedHelixLargeUp:
-            return OpenRCT2::trackPaintLeftQuarterBankedHelixLargeUp<
-                SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_LEFT_BANKED, OpenRCT2::kLeftQuarterBankedHelixLargeUpSpriteMap, false,
-                kLeftQuarterBankedHelixSupportHeights, OpenRCT2::BlockedSegmentsType::wide, kTunnelGroup, false>;
+            return trackPaintGeneric<kTPFC2Sprites1TunnelMetalSupportsA, kTrackPaintTrackArgs, kLeftQuarterBankedHelixArgs>;
         case TrackElemType::rightQuarterBankedHelixLargeUp:
-            return OpenRCT2::trackPaintRightQuarterBankedHelixLargeUp<
-                SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_RIGHT_BANKED, OpenRCT2::kRightQuarterBankedHelixLargeUpSpriteMap, false,
-                kRightQuarterBankedHelixSupportHeights, OpenRCT2::BlockedSegmentsType::wide, kTunnelGroup, false>;
+            return trackPaintGeneric<kTPFC2Sprites1TunnelMetalSupportsA, kTrackPaintTrackArgs, kRightQuarterBankedHelixArgs>;
         case TrackElemType::leftQuarterBankedHelixLargeDown:
-            return OpenRCT2::trackPaintLeftQuarterBankedHelixLargeDown<
-                SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_RIGHT_BANKED, OpenRCT2::kRightQuarterBankedHelixLargeUpSpriteMap, false,
-                kRightQuarterBankedHelixSupportHeights, OpenRCT2::BlockedSegmentsType::wide, kTunnelGroup, false>;
+            return trackPaintGeneric<
+                kTPFC2Sprites1TunnelMetalSupportsAReversed, kTrackPaintTrackArgs, kRightQuarterBankedHelixArgs>;
         case TrackElemType::rightQuarterBankedHelixLargeDown:
-            return OpenRCT2::trackPaintRightQuarterBankedHelixLargeDown<
-                SPR_TRACKS_MULTIDIM_TRACK_QUARTER_HELIX_LEFT_BANKED, OpenRCT2::kLeftQuarterBankedHelixLargeUpSpriteMap, false,
-                kLeftQuarterBankedHelixSupportHeights, OpenRCT2::BlockedSegmentsType::wide, kTunnelGroup, false>;
+            return trackPaintGeneric<
+                kTPFC2Sprites1TunnelMetalSupportsAReversed, kTrackPaintTrackArgs, kLeftQuarterBankedHelixArgs>;
         default:
             return TrackPaintFunctionDummy;
     }

@@ -483,6 +483,7 @@ namespace OpenRCT2
 
     public:
         bool canBreakDown() const;
+        void forceFixBreakdown();
         RideClassification getClassification() const;
         bool isRide() const;
         void renew();
@@ -811,6 +812,7 @@ namespace OpenRCT2
     std::string_view GetRideEntryName(ObjectEntryIndex index);
 
     int32_t RideGetCount();
+    bool rideCountIsBelow(int32_t n);
     void RideInitAll();
     void ResetAllRideBuildDates();
     void RideUpdateFavouritedStat();
