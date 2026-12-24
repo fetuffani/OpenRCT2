@@ -187,6 +187,7 @@ jobs:
             fonts.dat
             tracks.dat
   windows:
+    if: false # Windows builds disabled on this fork
     name: Windows
     runs-on: ${{ matrix.runs_on }}
     needs: [check-code-formatting, build_variables, g2dat]
@@ -329,6 +330,7 @@ jobs:
             echo 'Not going to push build'
           fi
   windows-mingw:
+    if: false # Windows builds disabled on this fork
     name: Windows (${{ matrix.platform_name }}) using mingw
     runs-on: ubuntu-24.04
     needs: [check-code-formatting, build_variables]
@@ -757,7 +759,7 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-slim
-    needs: [build_variables, linux-portable, android, linux-appimage, macos-universal, windows]
+    needs: [build_variables, linux-portable, android, linux-appimage, macos-universal]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
