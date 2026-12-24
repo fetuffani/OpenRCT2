@@ -1,0 +1,43 @@
+name: Linux amd64 portable
+on:
+  push:
+    branches: [misc-pieces-build]
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+env:
+  OPENRCT2_BUILD_SERVER: GitHub
+  OPENRCT2_VERSION: 0.5.8
+
+jobs:
+  linux-amd64:
+    name: Ubuntu Linux (noble, x86_64, portable)
+    runs-on: ubuntu-24.04
+    container: ghcr.io/openrct2/openrct2-build:26-noble
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$PWD"
+      - name: Fetch upstream tags
+        run: git fetch --tags https://github.com/OpenRCT2/OpenRCT2.git
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2.21
+        with:
+          key: linux-x86_64-noble
+      - name: Get pre-reqs
+        run: . scripts/setenv && get-discord-rpc
+      - name: Build OpenRCT2
+        run: |
+          . scripts/setenv -q && build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-g1 -gz -fno-var-tracking-assignments" -DCMAKE_POSITION_INDEPENDENT_CODE=on -DBUILD_SHARED_LIBS=ON -DPORTABLE=ON
+      - name: Build portable
+        run: . scripts/setenv -q && build-portable artifacts/OpenRCT2-linux-noble-x86_64.tar.gz bin/install/usr
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: OpenRCT2-linux-noble-x86_64
+          path: artifacts/OpenRCT2-linux-noble-x86_64.tar.gz
+          if-no-files-found: error
